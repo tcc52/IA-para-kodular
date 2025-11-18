@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IA do Mini Mercado</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+        margin: 0;
+        padding: 20px;
+    }
+    #container {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        max-width: 800px;
+        margin: auto;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    #resposta {
+        white-space: pre-wrap;
+        margin-top: 20px;
+        padding: 15px;
+        background: #eee;
+        border-radius: 10px;
+    }
+    #loading {
+        display: none;
+        font-weight: bold;
+        color: #555;
+    }
+</style>
+</head>
+
+<body>
+
+<div id="container">
+    <h2>Assistente IA – Mini Mercado</h2>
+    <p id="codigotxt">Aguardando código...</p>
+    <p id="loading">Carregando IA...</p>
+    <div id="resposta"></div>
+</div>
+
+<script>
+const apiKey = "SUA_API_KEY_AQUI";  // 🔴 COLOQUE SUA API KEY AQUI
+
+async function consultarIA(codigo) {
+    document.getElementById("loading").style.display = "block";
+
+    try {
+        const resposta = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + apiKey
+            },
+            body: JSON.stringify({
+                model: "gpt-4o-mini",
+                messages: [
+                    {
+                        role: "user",
+                        content: `O código do produto é: ${codigo}. 
+                        Diga nome do produto, categoria do mini mercado e descrição curta.`
+                    }
+                ]
+            })
+        });
+
+        const dados = await resposta.json();
+
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("resposta").innerText =
+            dados.choices[0].message.content;
+
+    } catch (e) {
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("resposta").innerText =
+            "Erro ao consultar a IA: " + e;
+    }
+}
+
+
+// 📌 1 — RECEBER O CÓDIGO DO KODULAR (WebViewString)
+document.addEventListener("message", function(event) {
+    const codigoRecebido = event.data;
+
+    document.getElementById("codigotxt").innerText =
+        "Código recebido: " + codigoRecebido;
+
+    consultarIA(codigoRecebido);
+});
+
+// 📌 2 — RECEBER O CÓDIGO VIA URL
+//     Exemplo: https://seusite.com?codigo=7891231231234
+const params = new URLSearchParams(window.location.search);
+if (params.has("codigo")) {
+    const codigoURL = params.get("codigo");
+    document.getElementById("codigotxt").innerText =
+        "Código via URL: " + codigoURL;
+    consultarIA(codigoURL);
+}
+</script>
+
+</body>
+</html>
