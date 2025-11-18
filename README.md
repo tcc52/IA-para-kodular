@@ -1,2 +1,2 @@
 # ia-para-kodular
-IA para kodular (site de compras)
+ia para kodular (site de compras)
